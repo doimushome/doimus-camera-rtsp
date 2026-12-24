@@ -1,0 +1,78 @@
+{
+  "schema": {
+    "type": "object",
+    "properties": {
+      "cameras": {
+        "title": "Cameras",
+        "type": "array",
+        "add": "Add camera",
+        "description": "One row per camera. Each row needs an RTSP URL, an HTTP-JPEG snapshot URL, or both.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "title": "Name",
+              "type": "string",
+              "placeholder": "Front door",
+              "description": "Shown in the app. Left empty it becomes \"Camera 1\", \"Camera 2\", … in row order.",
+              "helpUrl": "https://github.com/doimushome/doimus-camera-rtsp#setup"
+            },
+            "rtsp_url": {
+              "title": "RTSP URL",
+              "type": "string",
+              "placeholder": "rtsp://192.168.1.70:554/stream1",
+              "description": "The camera's RTSP stream URL — used for snapshots and for live view. Put the username and password in the fields below rather than in the URL.",
+              "helpUrl": "https://github.com/doimushome/doimus-camera-rtsp#rtsp-urls"
+            },
+            "snapshot_url": {
+              "title": "HTTP snapshot URL",
+              "type": "string",
+              "placeholder": "http://192.168.1.71/snapshot.jpg",
+              "description": "Optional. A JPEG snapshot URL for a camera with no RTSP stream, or a cheaper way to refresh the still of a camera that has both.",
+              "helpUrl": "https://github.com/doimushome/doimus-camera-rtsp#rtsp-urls"
+            },
+            "username": {
+              "title": "Username",
+              "type": "string",
+              "placeholder": "admin",
+              "description": "The camera's own login, if it has one. Used for the RTSP stream and the snapshot URL."
+            },
+            "password": {
+              "title": "Password",
+              "type": "string",
+              "format": "password",
+              "description": "Stored on your hub and sent only to this camera on your network; redacted from every API response and never logged."
+            }
+          }
+        }
+      },
+      "snapshot_interval_seconds": {
+        "title": "Snapshot interval (seconds)",
+        "type": "integer",
+        "default": 15,
+        "minimum": 5,
+        "maximum": 300,
+        "advanced": true,
+        "description": "How often each camera's still image is refreshed. Live view starts on demand and is not affected."
+      },
+      "max_width": {
+        "title": "Maximum frame width (pixels)",
+        "type": "integer",
+        "default": 640,
+        "minimum": 160,
+        "maximum": 1920,
+        "advanced": true,
+        "description": "Frames are scaled to this width so they stay under the hub's 512 KB limit. Raise it for a sharper picture, lower it if a frame is refused."
+      },
+      "live_view_seconds": {
+        "title": "Live view time limit (seconds)",
+        "type": "integer",
+        "default": 300,
+        "minimum": 0,
+        "maximum": 3600,
+        "advanced": true,
+        "description": "Safety stop for a live view that was left open. 0 = no limit; closing the view normally stops the stream immediately."
+      }
+    }
+  }
+}

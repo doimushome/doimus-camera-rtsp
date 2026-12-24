@@ -1,0 +1,33 @@
+{
+  "name": "doimus-camera-rtsp",
+  "version": "1.0.0",
+  "description": "Doimus plugin for generic RTSP/ONVIF and HTTP-JPEG cameras: snapshots, on-demand live view, no cloud",
+  "license": "Apache-2.0",
+  "author": "Matteo Crippa",
+  "main": "index.js",
+  "doimus": {
+    "type": "native",
+    "permissions": [
+      "camera"
+    ],
+    "test_action": "testConfig",
+    "actions": [
+      {
+        "name": "discover",
+        "label": "Scan for ONVIF cameras"
+      }
+    ]
+  },
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/doimushome/doimus-camera-rtsp.git"
+  },
+  "bugs": "https://github.com/doimushome/doimus-camera-rtsp/issues",
+  "homepage": "https://github.com/doimushome/doimus-camera-rtsp#readme"
+}

@@ -1,0 +1,20 @@
+# gitleaks configuration — see https://github.com/gitleaks/gitleaks
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Dependencies are not first-party source"
+paths = [
+  '''node_modules''',
+]
+
+# The unit tests carry synthetic camera fixtures — a made-up camera password, a
+# matching Basic auth header and a captured ONVIF ProbeMatches reply — so the
+# generic key detector can match them. Nothing under test/ is a real credential.
+[[rules]]
+id = "generic-api-key"
+  [rules.allowlist]
+    description = "Test fixtures carry synthetic camera credentials, not real ones"
+    paths = [
+      '''^test/''',
+    ]
