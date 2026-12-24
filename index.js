@@ -267,7 +267,19 @@ async function captureStill(session, camera, { live = false } = {}) {
     return true;
   } catch (err) {
     markOnline(session, camera, false);
-    write("warn", `${camera.name}: snapshot failed — ${redact(err.message, camera.config)}`);
+    const message = redact(err && err.message, camera.config);
+    write("warn", `${camera.name}: snapshot failed — ${message}`);
+    if (
+      !session.warnedFfmpeg &&
+      err &&
+      (err.code === "ENOENT" || /spawn ffmpeg.*ENOENT/i.test(String(err.message || "")))
+    ) {
+      session.warnedFfmpeg = true;
+      session.api.reportWarning(
+        "camera_ffmpeg_missing",
+        "ffmpeg is not available on this hub, so RTSP cameras cannot be captured. HTTP-JPEG snapshot cameras keep working.",
+      );
+    }
     return false;
   } finally {
     camera.inflight = false;
@@ -302,8 +314,21 @@ async function refresh(session) {
     }
   } finally {
     session.cycling = false;
-    if (reachable > 0) session.backoff = session.baseMs;
-    else if (attempted > 0) session.backoff = Math.min(session.backoff * 2, MAX_POLL_MS);
+    if (reachable > 0) {
+      session.backoff = session.baseMs;
+      session.offlineCycles = 0;
+      session.warnedOffline = false;
+    } else if (attempted > 0) {
+      session.backoff = Math.min(session.backoff * 2, MAX_POLL_MS);
+      session.offlineCycles = (session.offlineCycles || 0) + 1;
+      if (session.offlineCycles >= 2 && !session.warnedOffline) {
+        session.warnedOffline = true;
+        session.api.reportWarning(
+          "camera_rtsp_unreachable",
+          "None of the configured cameras answered. Check that they are powered on and reachable at their configured addresses.",
+        );
+      }
+    }
     schedule(session, session.backoff);
   }
 }
@@ -473,11 +498,24 @@ async function discover() {
   }
 }
 
+async function refreshCameraAction(params) {
+  const session = active;
+  const deviceId = params && params.deviceId ? String(params.deviceId) : "";
+  if (!session || session.stopped) return { ok: false, message: "The plugin is not running." };
+  const camera = session.cameras.get(deviceId);
+  if (!camera) return { ok: false, message: "That camera is not configured in this plugin." };
+  const ok = await captureStill(session, camera);
+  return ok
+    ? { ok: true, message: `Refreshed ${camera.name}.` }
+    : { ok: false, message: `Could not refresh ${camera.name} — check the plugin log for the reason.` };
+}
+
 function wireActions(api) {
-  return api.onAction(async (action) => {
+  return api.onAction(async (action, params = {}) => {
     const config = api.getConfig() || {};
     if (action === "testConfig") return testConfig(config);
     if (action === "discover") return discover();
+    if (action === "camera.refresh") return refreshCameraAction(params);
     throw new Error(`unknown action: ${action}`);
   });
 }
@@ -510,6 +548,9 @@ function start(config, api) {
     maxWidth: options.maxWidth,
     liveViewSeconds: options.liveViewSeconds,
     cycling: false,
+    offlineCycles: 0,
+    warnedOffline: false,
+    warnedFfmpeg: false,
     stopped: true,
   };
   active = session;

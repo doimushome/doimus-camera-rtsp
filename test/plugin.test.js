@@ -177,6 +177,38 @@ test("a failing camera is marked offline and the poller backs off, then recovers
   assert.strictEqual(plugin.__test.interval(), 10000);
 });
 
+test("a missing ffmpeg and an all-offline poll raise warnings once", async () => {
+  const fake = makeFakeTransport({ fail: () => "spawn ffmpeg ENOENT" });
+  const { api } = setup({ cameras: [cameraRow()] }, fake);
+
+  await plugin.__pollOnce();
+  assert.ok((api.warnings || []).some((warning) => warning.code === "camera_ffmpeg_missing"));
+  assert.ok(!(api.warnings || []).some((warning) => warning.code === "camera_rtsp_unreachable"));
+
+  await plugin.__pollOnce();
+  assert.ok((api.warnings || []).some((warning) => warning.code === "camera_rtsp_unreachable"));
+  await plugin.__pollOnce();
+  assert.strictEqual(
+    api.warnings.filter((warning) => warning.code === "camera_rtsp_unreachable").length,
+    1,
+    "the warning is not repeated on every failed cycle",
+  );
+});
+
+test("the device-scoped refresh action takes a picture now", async () => {
+  const fake = makeFakeTransport();
+  const { api } = setup({ cameras: [cameraRow()] }, fake);
+  const deviceId = api.registered[0].id;
+
+  const refreshed = await api.actionHandler("camera.refresh", { deviceId });
+  assert.strictEqual(refreshed.ok, true);
+  assert.match(refreshed.message, /Refreshed Front Door/);
+  assert.strictEqual(fake.calls.capture, 1);
+
+  const missing = await api.actionHandler("camera.refresh", { deviceId: "camera-rtsp-nope" });
+  assert.strictEqual(missing.ok, false);
+});
+
 test("the snapshot interval is clamped to the schema's 5–300 second range", () => {
   const low = setup({ cameras: [cameraRow()], snapshot_interval_seconds: 1 });
   assert.strictEqual(plugin.__test.interval(), 5000);
