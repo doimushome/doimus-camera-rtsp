@@ -160,7 +160,6 @@ function discoverOnvif({ timeoutMs = DEFAULT_TIMEOUT_MS, socketFactory = null } 
     }
 
     const timer = setTimeout(finish, Math.max(200, timeoutMs));
-    if (typeof timer.unref === "function") timer.unref();
 
     try {
       socket = socketFactory ? socketFactory() : dgram.createSocket({ type: "udp4", reuseAddr: true });

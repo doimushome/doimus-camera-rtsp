@@ -90,7 +90,6 @@ function getOnce(url, { username, password, timeoutMs = DEFAULT_TIMEOUT_MS, maxB
       },
       timeoutMs,
     );
-    if (typeof timer.unref === "function") timer.unref();
 
     try {
       request = makeRequest(target, { method: "GET", headers }, (res) => {

@@ -160,7 +160,6 @@ function captureSnapshot({ url, maxWidth, timeoutMs = SNAPSHOT_TIMEOUT_MS }) {
       () => finish(new Error(`ffmpeg produced no frame within ${timeoutMs} ms`)),
       timeoutMs,
     );
-    if (typeof timer.unref === "function") timer.unref();
 
     proc.stdout.on("data", (chunk) => {
       total += chunk.length;
