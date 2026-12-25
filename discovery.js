@@ -18,6 +18,7 @@
 // own settings page.
 
 const dgram = require("node:dgram");
+const crypto = require("node:crypto");
 
 const MULTICAST_ADDRESS = "239.255.255.250";
 const MULTICAST_PORT = 3702;
@@ -32,7 +33,7 @@ const SCOPES_RE = /<[A-Za-z0-9_.-]*:?Scopes>([\s\S]*?)<\s*\/\s*[A-Za-z0-9_.-]*:?
 
 // A WS-Discovery Probe for a NetworkVideoTransmitter — the ONVIF device type.
 function probeMessage({ messageId = null } = {}) {
-  const id = messageId || `urn:uuid:${randomUuid()}`;
+  const id = messageId || `urn:uuid:${crypto.randomUUID()}`;
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<e:Envelope xmlns:e="http://www.w3.org/2003/05/soap-envelope"',
@@ -51,15 +52,6 @@ function probeMessage({ messageId = null } = {}) {
     "</e:Body>",
     "</e:Envelope>",
   ].join("");
-}
-
-function randomUuid() {
-  const crypto = require("node:crypto");
-  try {
-    return crypto.randomUUID();
-  } catch (_) {
-    return "00000000-0000-4000-8000-000000000000";
-  }
 }
 
 // Reads the device service addresses (hosts) out of a ProbeMatches reply.
@@ -181,9 +173,6 @@ function discoverOnvif({ timeoutMs = DEFAULT_TIMEOUT_MS, socketFactory = null } 
 }
 
 module.exports = {
-  MULTICAST_ADDRESS,
-  MULTICAST_PORT,
-  DEFAULT_TIMEOUT_MS,
   probeMessage,
   parseXAddrs,
   parseName,

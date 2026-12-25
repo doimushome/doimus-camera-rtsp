@@ -172,4 +172,4 @@ async function fetchJpeg({
   }
 }
 
-module.exports = { fetchJpeg, isJpegBytes, DEFAULT_TIMEOUT_MS, __setRequest };
+module.exports = { fetchJpeg, __setRequest };

@@ -196,7 +196,6 @@ function startLiveStream({ url, maxWidth, onFrame, onEnd, onError }) {
   let ended = false;
 
   const handle = {
-    proc: null,
     stopped: false,
     stop() {
       if (stopped) return;
@@ -221,7 +220,6 @@ function startLiveStream({ url, maxWidth, onFrame, onEnd, onError }) {
     return handle;
   }
 
-  handle.proc = proc;
   const feed = makeJpegFrameSplitter((frame) => {
     if (!stopped) onFrame(frame);
   });
@@ -259,8 +257,6 @@ function __setSpawn(fn) {
 
 module.exports = {
   MAX_FRAME_BYTES,
-  SNAPSHOT_TIMEOUT_MS,
-  ffmpegBinary,
   snapshotArgs,
   liveArgs,
   makeJpegFrameSplitter,

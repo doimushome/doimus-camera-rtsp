@@ -368,7 +368,7 @@ function publishLiveFrame(session, camera, frame) {
 // open the still is refreshed from the snapshot URL every couple of seconds and
 // pushed to the same keys, so the camera sheet still updates.
 function startStillLive(session, camera) {
-  const state = { handle: null, timer: null, watchdog: null, running: true };
+  const state = { handle: null, timer: null, watchdog: null };
   camera.live = state;
 
   const tick = async () => {
@@ -416,7 +416,7 @@ function startLive(session, camera) {
     return;
   }
 
-  camera.live = { handle, timer: null, watchdog: null, running: true };
+  camera.live = { handle, timer: null, watchdog: null };
   armLiveWatchdog(session, camera);
   write("info", `${camera.name}: live view started`);
 }
@@ -427,7 +427,6 @@ function stopLive(session, camera, { kill = true } = {}) {
   const live = camera && camera.live;
   if (!live) return;
   camera.live = null;
-  live.running = false;
   if (live.timer) clearTimeout(live.timer);
   if (live.watchdog) clearTimeout(live.watchdog);
   if (kill && live.handle && typeof live.handle.stop === "function") {
@@ -653,7 +652,6 @@ function stop() {
 
   if (session) {
     session.stopped = true; // a late refresh() can no longer re-arm a timer
-    session.monitor = false;
     if (session.timer) clearTimeout(session.timer);
     session.timer = null;
     for (const camera of session.cameras.values()) stopLive(session, camera);
@@ -680,25 +678,8 @@ module.exports = {
   __setTransport,
   __pollOnce,
   __test: {
-    readCameras,
-    readOptions,
-    makeCameraId,
-    urlIdentity,
-    streamUrl,
-    redact,
-    redactUrl,
-    captureStill,
-    startLive,
-    stopLive,
-    testConfig,
-    discover,
-    ffmpeg,
-    snapshot,
-    discovery,
-    CAMERA_CAPABILITIES,
     // Snapshot of the running session, for assertions about the poller.
     interval: () => (active ? active.backoff : null),
-    cameras: () => (active ? [...active.cameras.values()] : []),
     live: (deviceId) => {
       const camera = active && active.cameras.get(deviceId);
       return camera ? camera.live : null;
